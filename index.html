@@ -1,35 +1,207 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Aura Clicker</title>
+<meta charset="UTF-8">
+<title>Highway Racer</title>
+
 <style>
 body{
-    text-align:center;
+    margin:0;
+    overflow:hidden;
+    background:skyblue;
     font-family:Arial;
-    background:#111;
-    color:white;
 }
-button{
+
+#game{
+    width:100vw;
+    height:100vh;
+    position:relative;
+    overflow:hidden;
+}
+
+#road{
+    width:500px;
+    height:120vh;
+    background:#444;
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+}
+
+.line{
+    width:14px;
+    height:120px;
+    background:white;
+    position:absolute;
+    left:243px;
+}
+
+#car{
+    width:70px;
+    height:120px;
+    background:linear-gradient(red,darkred);
+    position:absolute;
+    bottom:30px;
+    left:215px;
+    border-radius:15px;
+    box-shadow:0 0 20px red;
+}
+
+.enemy{
+    width:70px;
+    height:120px;
+    border-radius:15px;
+    position:absolute;
+}
+
+#score{
+    position:absolute;
+    top:10px;
+    left:10px;
+    color:white;
     font-size:30px;
-    padding:20px;
+    font-weight:bold;
+    z-index:100;
 }
 </style>
 </head>
+
 <body>
 
-<h1>Aura Clicker 🔥</h1>
-<h2 id="score">0 Aura</h2>
+<div id="game">
 
-<button onclick="gainAura()">+1 Aura</button>
+<div id="score">Score: 0</div>
+
+<div id="road">
+
+<div id="car"></div>
+
+</div>
+
+</div>
 
 <script>
-let aura = 0;
 
-function gainAura(){
-    aura++;
-    document.getElementById("score").textContent =
-        aura + " Aura";
+const road = document.getElementById("road");
+const car = document.getElementById("car");
+const scoreText = document.getElementById("score");
+
+let carX = 215;
+let speed = 8;
+let score = 0;
+let gameOver = false;
+
+let enemies = [];
+let lines = [];
+
+for(let i=0;i<10;i++){
+
+    let line = document.createElement("div");
+    line.className = "line";
+    line.style.top = (i*150) + "px";
+
+    road.appendChild(line);
+
+    lines.push(line);
 }
+
+function spawnEnemy(){
+
+    let enemy = document.createElement("div");
+
+    enemy.className = "enemy";
+
+    enemy.style.background =
+      ["blue","green","yellow","purple","orange"]
+      [Math.floor(Math.random()*5)];
+
+    enemy.style.left =
+      (40 + Math.floor(Math.random()*5)*85) + "px";
+
+    enemy.style.top = "-150px";
+
+    road.appendChild(enemy);
+
+    enemies.push(enemy);
+}
+
+setInterval(()=>{
+    if(!gameOver) spawnEnemy();
+},1000);
+
+document.addEventListener("keydown",e=>{
+
+    if(gameOver) return;
+
+    if(e.key==="ArrowLeft") carX-=25;
+    if(e.key==="ArrowRight") carX+=25;
+
+    carX=Math.max(15,Math.min(415,carX));
+
+    car.style.left=carX+"px";
+});
+
+function crash(a,b){
+
+    let r1=a.getBoundingClientRect();
+    let r2=b.getBoundingClientRect();
+
+    return !(
+        r1.bottom<r2.top ||
+        r1.top>r2.bottom ||
+        r1.right<r2.left ||
+        r1.left>r2.right
+    );
+}
+
+function update(){
+
+    if(gameOver) return;
+
+    score+=1;
+    scoreText.innerHTML="Score: "+score;
+
+    if(score%1000===0) speed+=1;
+
+    lines.forEach(line=>{
+
+        let y=parseInt(line.style.top);
+
+        y+=speed;
+
+        if(y>1500) y=-120;
+
+        line.style.top=y+"px";
+    });
+
+    enemies.forEach((enemy,index)=>{
+
+        let y=parseInt(enemy.style.top);
+
+        y+=speed+3;
+
+        enemy.style.top=y+"px";
+
+        if(y>1200){
+
+            enemy.remove();
+            enemies.splice(index,1);
+        }
+
+        if(crash(car,enemy)){
+
+            gameOver=true;
+
+            scoreText.innerHTML=
+            "💥 GAME OVER | SCORE: "+score;
+        }
+    });
+
+    requestAnimationFrame(update);
+}
+
+update();
+
 </script>
 
 </body>
