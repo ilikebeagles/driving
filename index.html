@@ -1,1 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Aura Clicker</title>
+<style>
+body{
+    text-align:center;
+    font-family:Arial;
+    background:#111;
+    color:white;
+}
+button{
+    font-size:30px;
+    padding:20px;
+}
+</style>
+</head>
+<body>
 
+<h1>Aura Clicker 🔥</h1>
+<h2 id="score">0 Aura</h2>
+
+<button onclick="gainAura()">+1 Aura</button>
+
+<script>
+let aura = 0;
+
+function gainAura(){
+    aura++;
+    document.getElementById("score").textContent =
+        aura + " Aura";
+}
+</script>
+
+</body>
+</html>
